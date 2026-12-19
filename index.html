@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Lyntii</title>
+    <style>
+        /* Loading Screen Styles */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff9bb3, #ff6b8b);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            font-family: 'Playfair Display', serif;
+            transition: opacity 1s ease-out;
+        }
+
+        .initial-prompt {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-heart {
+            font-size: 3rem;
+            animation: heartbeat 1.5s infinite;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 5px;
+            background: rgba(255,255,255,0.3);
+            margin: 20px 0;
+            border-radius: 3px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: white;
+            transition: width 0.3s ease;
+        }
+
+        .enter-btn {
+            margin-top: 30px;
+            padding: 10px 30px;
+            background: white;
+            color: #ff6b8b;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            font-family: 'Playfair Display', serif;
+            display: none;
+        }
+
+        .enter-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* Main Content Styles (hidden initially) */
+        .main-content {
+            display: none;
+            opacity: 0;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #fff5f5, #f8e1e4);
+            color: #8e6b7c;
+            text-align: center;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        h1 {
+            font-size: 4.5rem;
+            margin: 0;
+            font-weight: lighter;
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 20;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        p {
+            font-size: 1.3rem;
+            max-width: 500px;
+            margin: 20px auto;
+            position: relative;
+            z-index: 20;
+        }
+
+        .tulip {
+            position: absolute;
+            width: 80px;
+            height: 120px;
+            opacity: 0.9;
+            animation: float 25s infinite linear;
+            z-index: 10;
+            filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.1));
+        }
+
+        /* wrapper for the two big tulips */
+        .tulip-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 30px;
+            z-index: 15;
+        }
+
+        .special-tulip {
+            width: 200px;
+            height: 300px;
+            animation: sway 8s infinite ease-in-out;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+            text-align: center;
+        }
+
+        .message-box h2 {
+            color: #ff6b8b;
+            margin-top: 0;
+        }
+
+        .message-box p {
+            margin-bottom: 20px;
+        }
+
+        .message-box-btn {
+            background: #ff8fab;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .message-box-btn:hover {
+            background: #ff6b8b;
+        }
+
+        .tulip-btn {
+            position: fixed;
+            right: 30px;
+            bottom: 30px;
+            z-index: 40;
+            width: 100px;
+            height: 100px;
+            background: #ff9bb3;
+            border: none;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            cursor: pointer;
+            font-family: 'Playfair Display';
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 155, 179, 0.4);
+            transform: rotate(-10deg);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 15px;
+        }
+
+        .tulip-btn:hover {
+            transform: rotate(-5deg) scale(1.1);
+            background: #ff8fab;
+            box-shadow: 0 6px 20px rgba(255, 155, 179, 0.6);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-20vh) rotate(360deg); }
+        }
+
+        .petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            animation: fall linear infinite;
+            z-index: 5;
+            filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.1));
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        .content {
+            position: relative;
+            z-index: 30;
+            padding-top: 10vh;
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio Element (hidden) -->
+    <audio id="bgMusic" loop>
+        <source src="mitski.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="initial-prompt" id="initialPrompt">Tap anywhere to begin...May sasabihin ako sayo mahalaga and wag ka mabibigla</div>
+        <div class="loading-heart">❤️</div>
+        <div class="loading-text" id="loadingText">Loading a very important message...</div>
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+        <button class="enter-btn" id="enterBtn">Enter our Garden</button>
+    </div>
+
+    <!-- Main Content (hidden initially) -->
+    <div class="main-content" id="mainContent">
+        <!-- Two big tulips wrapped together -->
+        <div class="tulip-wrapper">
+            <!-- Original special tulip (pink) -->
+            <div class="special-tulip">
+                <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 300 L100 150" stroke="#7cba92" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M100 200 Q130 180 110 150 Q90 130 100 170" fill="#9ad3ae" opacity="0.8"/>
+                    <path d="M100 220 Q70 200 90 170 Q110 150 100 190" fill="#9ad3ae" opacity="0.8"/>
+                    <path d="M100 50 Q140 30 120 90 Q100 150 80 90 Q60 30 100 50 Z" fill="#ffb6c1" opacity="0.9"/>
+                    <path d="M100 60 Q120 50 110 80 Q100 110 90 80 Q80 50 100 60 Z" fill="#ff9bb3"/>
+                    <path d="M100 70 L95 85 L105 85 Z" fill="#ff8fab"/>
+                </svg>
+            </div>
+
+            <!-- New white-pink special tulip -->
+            <div class="special-tulip">
+                <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 300 L100 150" stroke="#7cba92" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M100 200 Q130 180 110 150 Q90 130 100 170" fill="#9ad3ae" opacity="0.8"/>
+                    <path d="M100 220 Q70 200 90 170 Q110 150 100 190" fill="#9ad3ae" opacity="0.8"/>
+                    <!-- White & pink petals -->
+                    <path d="M100 50 Q140 30 120 90 Q100 150 80 90 Q60 30 100 50 Z" fill="#ffffff" opacity="0.9"/>
+                    <path d="M100 60 Q120 50 110 80 Q100 110 90 80 Q80 50 100 60 Z" fill="#ffe6eb"/>
+                    <path d="M100 70 L95 85 L105 85 Z" fill="#ffb6c1"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="content">
+            <h1>For Lyntii</h1>
+            <p>tulips, just for you...</p>
+        </div>
+
+        <!-- Message Button -->
+        <button class="tulip-btn" id="messageBtn">Message</button>
+
+        <!-- Message Box -->
+        <div class="message-box" id="messageBox">
+            <h2>For You</h2>
+            <p>You are more beautiful than all these tulips combined. Hi baby ko, ginawa ko'to dahil gift ko sayo 'to this Christmas. I love you sana magustuhan mo, ang advice ko namann sa life mo ay don't pressure yourself too much ha mwa <3 </p>
+            <button class="message-box-btn" id="closeMessageBtn">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Loading Screen Animation
+        const loadingScreen = document.getElementById('loadingScreen');
+        const initialPrompt = document.getElementById('initialPrompt');
+        const loadingHeart = document.querySelector('.loading-heart');
+        const loadingText = document.getElementById('loadingText');
+        const progressBar = document.querySelector('.progress-bar');
+        const progress = document.getElementById('progressBar');
+        const enterBtn = document.getElementById('enterBtn');
+        const mainContent = document.getElementById('mainContent');
+        const messageBtn = document.getElementById('messageBtn');
+        const messageBox = document.getElementById('messageBox');
+        const closeMessageBtn = document.getElementById('closeMessageBtn');
+        const bgMusic = document.getElementById('bgMusic');
+
+        // Show only initial prompt at first
+        initialPrompt.style.display = 'block';
+
+        // Start everything when user taps anywhere
+        document.body.addEventListener('click', function startExperience() {
+            document.body.removeEventListener('click', startExperience);
+            initialPrompt.style.display = 'none';
+            loadingHeart.style.display = 'block';
+            loadingText.style.display = 'block';
+            progressBar.style.display = 'block';
+            enterBtn.style.display = 'block';
+            bgMusic.volume = 0.3;
+            bgMusic.play().catch(error => {
+                console.log("Autoplay was prevented");
+            });
+
+            setTimeout(() => {
+                loadingText.textContent = "Still loading... Love takes time kaya";
+                progress.style.width = "50%";
+            }, 10000);
+
+            setTimeout(() => {
+                loadingText.innerHTML = "Hi Lyntii!<br><br>I like you. You can't hold it, but it's made to make you smile like real flowers.";
+                progress.style.width = "100%";
+                setTimeout(() => {
+                    enterBtn.classList.add('show');
+                }, 1000);
+            }, 20000);
+        }, { once: true });
+
+        enterBtn.addEventListener('click', () => {
+            loadingScreen.style.opacity = "0";
+            setTimeout(() => {
+                loadingScreen.style.display = "none";
+                mainContent.style.display = "block";
+                setTimeout(() => {
+                    mainContent.style.opacity = "1";
+                }, 50);
+                generateTulips();
+            }, 1000);
+        });
+
+        messageBtn.addEventListener('click', () => {
+            messageBox.style.display = "block";
+        });
+
+        closeMessageBtn.addEventListener('click', () => {
+            messageBox.style.display = "none";
+        });
+
+        function generateTulips() {
+            const pinkColors = [
+                "#ffffff", "#ffe6eb", "#ffb6c1", "#ff9bb3"
+            ];
+
+            for (let i = 0; i < 8; i++) {
+                const tulip = document.createElement('div');
+                tulip.className = 'tulip';
+                tulip.style.left = Math.random() * 100 + 'vw';
+                tulip.style.top = Math.random() * 100 + 'vh';
+                tulip.style.transform = `rotate(${Math.random() * 360}deg) scale(${Math.random() * 0.5 + 0.5})`;
+                tulip.style.animationDuration = (Math.random() * 20 + 20) + 's';
+
+                const pinkColor = pinkColors[Math.floor(Math.random() * pinkColors.length)];
+
+                tulip.innerHTML = `
+                    <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 120 L40 60" stroke="#7cba92" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M40 80 Q50 75 45 60 Q40 50 35 60 Q30 75 40 80" fill="#9ad3ae" opacity="0.8"/>
+                        <path d="M40 30 Q60 20 50 60 Q40 100 30 60 Q20 20 40 30 Z" fill="${pinkColor}" opacity="0.9"/>
+                        <path d="M40 40 Q50 35 45 50 Q40 65 35 50 Q30 35 40 40 Z" fill="${pinkColor}"/>
+                    </svg>
+                `;
+                document.body.appendChild(tulip);
+            }
+
+            for (let i = 0; i < 40; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.top = Math.random() * -100 + 'vh';
+                petal.style.animationDuration = (Math.random() * 15 + 5) + 's';
+                petal.style.opacity = Math.random() * 0.7 + 0.3;
+                petal.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+                const petalColor = pinkColors[Math.floor(Math.random() * pinkColors.length)];
+
+                petal.innerHTML = `
+                    <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 2 Q13 5 10 12 Q7 5 10 2 Z" fill="${petalColor}" opacity="0.8"/>
+                    </svg>
+                `;
+                document.body.appendChild(petal);
+            }
+        }
+    </script>
+</body>
+</html>
